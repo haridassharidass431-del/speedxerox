@@ -1,0 +1,431 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#21164b">
+
+  <title>Super Speed Xerox | Loyalty & Online Printing</title>
+
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Supabase library: Load only once -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- QR Code library: Load only once -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+</head>
+
+<body>
+
+  <!-- HEADER -->
+  <header class="topbar">
+    <div class="brand">
+      <img class="brand-logo" src="assets/logo.png" alt="Super Speed Xerox logo">
+      <div>
+        <b>SUPER SPEED XEROX</b>
+        <small>THIRUVARUR · TAMIL NADU</small>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <a class="call-link" href="tel:+917094533248" target="_blank" rel="noreferrer">
+        Call 7094533248
+      </a>
+      <a class="call-link" href="https://wa.me/917094533248" target="_blank" rel="noreferrer">
+        WhatsApp 7094533248
+      </a>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- HERO SECTION -->
+    <section class="hero">
+      <div>
+        <p class="eyebrow">PRINT · COPY · DELIVER</p>
+
+        <h1>
+          Your documents.<br>
+          <span>Printed with care.</span>
+        </h1>
+
+        <p class="hero-copy">
+          Upload your PDF, place a print order and earn loyalty points
+          on eligible purchases.
+        </p>
+
+        <div class="hero-tags">
+          <span>Online Xerox Orders</span>
+          <span>Door Delivery</span>
+          <span>Reward Points</span>
+        </div>
+      </div>
+
+      <div class="hero-card">
+        <div class="hero-icon">▤</div>
+        <b>SUPER SPEED XEROX</b>
+        <small>Prints made simple</small>
+        <div class="hero-line"></div>
+        <small>Thiruvarur · Tamil Nadu</small>
+      </div>
+    </section>
+
+    <!-- CUSTOMER AND ORDER SECTION -->
+    <section class="grid">
+
+      <!-- CUSTOMER LOGIN -->
+      <article class="panel">
+
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">CUSTOMER ACCOUNT</p>
+            <h2>Login / Register</h2>
+          </div>
+          <span class="step">01</span>
+        </div>
+
+        <div id="authBox">
+
+          <label>
+            Full name
+            <input id="fullName" type="text" autocomplete="name" placeholder="Your name" required>
+          </label>
+
+          <label>
+            Mobile number
+            <input id="phone" type="tel" inputmode="numeric" autocomplete="tel-national"
+              maxlength="10" placeholder="10-digit mobile number" required>
+          </label>
+
+          <label>
+            Email address
+            <input id="email" type="email" autocomplete="email"
+              placeholder="you@example.com" required>
+          </label>
+
+          <label>
+            Password
+            <input id="password" type="password" autocomplete="new-password"
+              minlength="8" placeholder="At least 8 characters" required>
+          </label>
+
+          <div class="button-row">
+            <button id="registerBtn" class="btn primary" type="button">
+              Create account
+            </button>
+
+            <button id="loginBtn" class="btn secondary" type="button">
+              Login
+            </button>
+          </div>
+
+          <p class="hint">
+            Customers sign in using email and password.
+            Their mobile number is saved to the account.
+          </p>
+
+          <div id="adminLoginBlock" class="admin-login-panel">
+            <p class="eyebrow">ADMIN ACCESS</p>
+            <label>
+              Admin username
+              <input id="adminUsername" type="text" value="speedxerox" autocomplete="username" placeholder="speedxerox">
+            </label>
+            <label>
+              Admin password
+              <input id="adminPassword" type="password" autocomplete="current-password" placeholder="Enter admin password">
+            </label>
+            <button id="adminLoginBtn" class="btn secondary full" type="button">
+              Admin login
+            </button>
+            <p id="adminLoginMessage" class="hint">Use the shop admin account to manage points and orders.</p>
+          </div>
+
+        </div>
+
+        <!-- LOGGED IN CUSTOMER -->
+        <div id="accountBox" class="hidden">
+
+          <div class="welcome">
+            <div class="brand-badge">
+              <img src="assets/logo.png" alt="Super Speed Xerox logo">
+            </div>
+            <div id="customerAvatar" class="avatar">S</div>
+
+            <div>
+              <small>WELCOME BACK</small>
+              <b id="customerName">Customer</b>
+              <span id="customerPhone"></span>
+            </div>
+          </div>
+
+          <div class="customer-summary">
+            <div>
+              <small>CUSTOMER NUMBER</small>
+              <strong id="customerNumber">—</strong>
+            </div>
+            <div class="points-card">
+              <small>YOUR AVAILABLE POINTS</small>
+              <strong id="pointsTotal">0</strong>
+              <span>points</span>
+            </div>
+          </div>
+
+          <div class="customer-dashboard">
+            <div><small>YOUR CUSTOMER ID</small><code id="customerId"></code></div>
+            <div><small>YOUR CUSTOMER QR CODE</small><div id="customerQr" class="qr-box"></div><span class="hint">Show this code to staff when earning points.</span></div>
+            <div><small>TOTAL PURCHASES</small><strong id="purchaseTotal">₹0</strong><span class="hint">Verified purchases recorded for points.</span></div>
+            <div><small>TOTAL PRINT ORDERS</small><strong id="purchaseCount">0</strong></div>
+          </div>
+          <h3 class="subheading">Points history</h3>
+          <div id="transactionsList" class="empty">Your points transactions will appear here.</div>
+
+          <p id="accountMessage" class="hint"></p>
+
+          <button id="logoutBtn" class="btn secondary full" type="button">
+            Logout
+          </button>
+
+        </div>
+
+      </article>
+
+      <!-- PRINT ORDER -->
+      <article class="panel">
+
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">PRINT FROM ANYWHERE</p>
+            <h2>Place a print order</h2>
+          </div>
+
+          <span class="step">02</span>
+        </div>
+
+        <div id="orderLoginHint" class="notice">
+          Login or create an account to place an order.
+        </div>
+
+        <form id="orderForm" class="hidden">
+
+          <label>
+            What do you need?
+
+            <select id="service">
+              <option value="Black & White Xerox">Black & White Xerox</option>
+              <option value="Colour Print">Colour Print</option>
+              <option value="Photo Print">Photo Print</option>
+              <option value="Spiral Binding">Spiral Binding</option>
+              <option value="Project / Record Print">Project / Record Print</option>
+              <option value="Other">Other</option>
+            </select>
+          </label>
+
+          <label>
+            Number of copies / pages
+
+            <input id="copies" type="number"
+              min="1" value="1" required>
+          </label>
+
+          <label>
+            Upload PDF
+
+            <input id="documentFile" type="file"
+              accept=".pdf,application/pdf" required>
+          </label>
+
+          <label>
+            Delivery method
+
+            <select id="deliveryType">
+              <option value="Shop pickup">Shop pickup - Thiruvarur</option>
+              <option value="Door delivery">Door delivery</option>
+            </select>
+          </label>
+
+          <label id="addressLabel" class="hidden">
+            Full delivery address
+
+            <textarea id="address" rows="3"
+              placeholder="Door no, street, area, district, pincode"></textarea>
+          </label>
+
+          <label>
+            Instructions (optional)
+
+            <textarea id="instructions" rows="2"
+              placeholder="Single side / double side, paper size, binding details..."></textarea>
+          </label>
+
+          <button class="btn primary full" type="submit">
+            Submit print order
+          </button>
+
+          <p class="hint">
+            Your order will be reviewed by the shop.
+            Final price and delivery charge will be confirmed before printing.
+          </p>
+
+        </form>
+
+      </article>
+
+    </section>
+
+    <!-- CUSTOMER ORDER HISTORY -->
+    <section class="panel history-panel">
+
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow">YOUR ACTIVITY</p>
+          <h2>My orders</h2>
+        </div>
+
+        <span class="step">03</span>
+      </div>
+
+      <div id="ordersList" class="empty">
+        Login to see your orders.
+      </div>
+
+    </section>
+
+    <!-- ADMIN DASHBOARD -->
+    <section id="adminPanel" class="panel hidden">
+
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow">SHOP MANAGEMENT</p>
+          <h2>Admin dashboard</h2>
+        </div>
+
+        <span class="admin-badge">ADMIN</span>
+      </div>
+
+      <div class="admin-grid">
+
+        <!-- ADD POINTS -->
+        <div class="admin-box">
+
+          <h3>Add loyalty points</h3>
+
+          <label>
+            Customer QR code / ID
+            <input id="customerQrInput" placeholder="Scan a QR or paste customer ID">
+          </label>
+
+          <button id="scanQrBtn" class="btn secondary full" type="button">Scan customer QR with camera</button>
+          <div id="qrReader" class="hidden"></div>
+          <p id="scanResult" class="hint"></p>
+
+          <label>
+            Verified purchase amount (₹)
+
+            <input id="purchaseAmount" type="number"
+              min="1" step="1" placeholder="500">
+          </label>
+
+          <label>Receipt / transaction reference (unique)
+            <input id="receiptReference" maxlength="100" placeholder="Receipt number or sale ID" required>
+          </label>
+
+          <button id="addPointsBtn"
+            class="btn primary full" type="button">
+            Add points
+          </button>
+
+          <p class="hint">
+            Rule: every ₹10 spent = 1 point.
+            Points are added only by the admin.
+          </p>
+
+          <p id="adminMessage" class="hint"></p>
+
+        </div>
+
+        <!-- SHOP QR -->
+        <div class="admin-box">
+
+          <h3>Shop QR code</h3>
+
+          <p class="hint">
+            Print this QR and place it at the shop counter.
+            Customers scan it to open this loyalty website.
+          </p>
+
+          <div id="shopQr" class="qr-box"></div>
+
+          <button id="printQrBtn"
+            class="btn secondary full" type="button">
+            Print shop QR
+          </button>
+
+          <p class="hint">
+            Generate and print the QR using your final website URL.
+          </p>
+
+        </div>
+
+      </div>
+
+      <div class="admin-box orders-admin">
+        <h3>Customer directory</h3>
+        <div class="search-row"><input id="customerSearch" placeholder="Search name or mobile"><button id="searchCustomersBtn" class="btn secondary" type="button">Search</button></div>
+        <div id="customersList" class="empty">Search customers by name or mobile.</div>
+        <h3 class="subheading">Selected customer transactions</h3>
+        <div id="adminTransactionsList" class="empty">Choose a customer to view their points transactions.</div>
+      </div>
+
+      <div class="admin-stats">
+        <div><small>TOTAL CUSTOMERS</small><strong id="adminCustomerCount">—</strong></div>
+        <div><small>TOTAL POINTS ISSUED</small><strong id="adminPointsIssued">—</strong></div>
+      </div>
+
+      <!-- ADMIN ORDERS -->
+      <div class="admin-box orders-admin">
+
+        <h3>Recent customer orders</h3>
+
+        <button id="refreshOrdersBtn"
+          class="btn secondary" type="button">
+          Refresh orders
+        </button>
+
+        <div id="adminOrders" class="empty">
+          No orders loaded.
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+
+      <b>SUPER SPEED XEROX</b>
+
+      <p>
+        Thiruvarur, Tamil Nadu · Online orders across Tamil Nadu
+        subject to delivery availability.
+      </p>
+
+      <small>
+        Customer documents are private.
+        Please upload only files required for printing.
+      </small>
+
+    </footer>
+
+  </main>
+
+  <!-- NOTIFICATION -->
+  <div id="toast" role="status" class="toast hidden"></div>
+
+  <!-- LOAD APP.JS ONLY ONCE, AT THE END -->
+  <script src="app.js"></script>
+
+</body>
+</html>

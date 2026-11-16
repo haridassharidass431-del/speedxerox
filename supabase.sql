@@ -1,0 +1,3 @@
+-- Legacy filename retained as a pointer for existing project workflows.
+-- Do not execute this file: the current schema is maintained in
+-- supabase_schema.sql. Run that complete file from Supabase SQL Editor.
