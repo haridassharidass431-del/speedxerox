@@ -1,0 +1,47 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  }
+
+  :focus-visible {
+    outline: 2px solid #D4AF37;
+    outline-offset: 2px;
+  }
+}
+
+@layer utilities {
+  .bg-brand-gradient {
+    background-image: linear-gradient(135deg, #0B132B 0%, #2E1065 55%, #132043 100%);
+  }
+
+  .bg-gold-gradient {
+    background-image: linear-gradient(135deg, #D4AF37 0%, #F3D982 50%, #B58B1E 100%);
+  }
+
+  .text-gold-gradient {
+    background-image: linear-gradient(135deg, #F3D982 0%, #D4AF37 55%, #B58B1E 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .card-shimmer {
+    background-image:
+      radial-gradient(circle at 85% 15%, rgba(212, 175, 55, 0.24) 0%, transparent 45%),
+      radial-gradient(circle at 12% 90%, rgba(124, 58, 237, 0.28) 0%, transparent 48%),
+      linear-gradient(135deg, #0B132B 0%, #24104A 52%, #132043 100%);
+  }
+
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+}
