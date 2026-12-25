@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { ProtectedAdminRoute } from './components/ProtectedAdminRoute';
+import { ScrollToTop } from './components/ScrollToTop';
 import { AdminAuthProvider } from './hooks/useAdminAuth';
 import { PublicConfigProvider } from './hooks/usePublicConfig';
 import { AdminLayout } from './layouts/AdminLayout';
@@ -22,6 +23,7 @@ export function App() {
     <PublicConfigProvider>
       <AdminAuthProvider>
         <BrowserRouter>
+          <ScrollToTop />
           <Routes>
             {/* Customer Public Website */}
             <Route element={<CustomerLayout />}>
