@@ -14,6 +14,8 @@ import type {
 } from '../types/loyalty';
 
 const API_URL = (import.meta.env.VITE_GAS_API_URL || '').trim();
+const GAS_EXEC_URL_PATTERN =
+  /^https:\/\/script\.google\.com\/macros\/s\/[^/?#]+\/exec$/;
 
 export class ApiError extends Error {
   status?: number;
@@ -25,7 +27,15 @@ export class ApiError extends Error {
 }
 
 export function isBackendConfigured(): boolean {
-  return /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec(\?.*)?$/.test(API_URL) || /^https?:\/\//.test(API_URL);
+  return GAS_EXEC_URL_PATTERN.test(API_URL);
+}
+
+function describeError(error: unknown): string {
+  return error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+}
+
+function responsePreview(text: string): string {
+  return text.replace(/\s+/g, ' ').trim().slice(0, 240);
 }
 
 /**
@@ -61,25 +71,63 @@ async function postAction<T>(
       body,
       redirect: 'follow',
     });
-  } catch {
+  } catch (error) {
+    console.error('[loyaltyApi] Network request failed', {
+      action,
+      error: describeError(error),
+      url: API_URL,
+    });
     throw new ApiError(
-      'Unable to reach the loyalty server. Check your internet connection and Apps Script deployment URL.',
+      `Unable to reach the loyalty server: ${describeError(error)}`,
       0
+    );
+  }
+
+  let responseText: string;
+  try {
+    responseText = await response.text();
+  } catch (error) {
+    console.error('[loyaltyApi] Could not read response', {
+      action,
+      status: response.status,
+      responseUrl: response.url,
+      error: describeError(error),
+    });
+    throw new ApiError(
+      `Could not read the backend response (HTTP ${response.status}): ${describeError(error)}`,
+      response.status
     );
   }
 
   let json: ApiResponse<T>;
   try {
-    json = (await response.json()) as ApiResponse<T>;
-  } catch {
+    json = JSON.parse(responseText) as ApiResponse<T>;
+  } catch (error) {
+    const preview = responsePreview(responseText);
+    console.error('[loyaltyApi] Invalid JSON response', {
+      action,
+      status: response.status,
+      responseUrl: response.url,
+      redirected: response.redirected,
+      contentType: response.headers.get('content-type'),
+      error: describeError(error),
+      responsePreview: preview,
+    });
     throw new ApiError(
-      'Received an invalid response from the backend. Ensure the Apps Script Web App is deployed with access set to "Anyone".',
+      `Backend returned invalid JSON (HTTP ${response.status})${preview ? `: ${preview}` : ''}`,
       response.status
     );
   }
 
   if (!json.ok) {
-    throw new ApiError(json.error || 'Request failed. Please try again.', json.status || response.status);
+    const serverError = json.error || `Request failed with HTTP ${response.status}.`;
+    console.error('[loyaltyApi] Server rejected request', {
+      action,
+      status: json.status || response.status,
+      responseUrl: response.url,
+      error: serverError,
+    });
+    throw new ApiError(serverError, json.status || response.status);
   }
 
   return json.data as T;
